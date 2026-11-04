@@ -19,6 +19,83 @@
     env = name: value: {inherit name value;};
 
     security = import ./_security.nix;
+
+    image = "ghcr.io/craigchat/craig:master@sha256:e9ce273bf1150a0741f59b1c90856f6b5f22eb03a43bfa6da419f91fcf9f3ddf";
+
+    craigEnv = [
+      {
+        name = "POSTGRES_PASSWORD";
+        valueFrom = kubectl.secrets.craig-postgres-password.valueFrom;
+      }
+      (env "DATABASE_URL" "postgresql://craig:$(POSTGRES_PASSWORD)@craig-postgres:5432/craig?schema=public")
+      (env "REDIS_HOST" "craig-redis")
+      (env "REDIS_PORT" "6379")
+      (env "KITCHEN_URL" "http://127.0.0.1:9000")
+
+      {
+        name = "BOT_TOKEN";
+        valueFrom = kubectl.secrets.craig-bot-token.valueFrom;
+      }
+      (env "BOT_APPLICATION_ID" applicationId)
+      (env "PUBLIC_DISCORD_CLIENT_ID" applicationId)
+      (env "BOT_STATUS_TEXT" "Recording VCs")
+      (env "LOGGER_LEVEL" "info")
+
+      (env "DOWNLOAD_PROTOCOL" "https")
+      (env "DOWNLOAD_DOMAIN" downloadDomain)
+      (env "DOWNLOAD_URL" "https://${downloadDomain}")
+      (env "FERRET_ORIGIN" "https://${downloadDomain}")
+      (env "PUBLIC_HOSTNAME" downloadDomain)
+      (env "PUBLIC_ENNUIZEL_API_HOSTNAME" downloadDomain)
+      (env "WEBAPP_ENABLED" "false")
+
+      (env "REWARD_TIERS_JSON" (builtins.toJSON rewardTiers))
+      (env "TASKS_TIMEZONE" "America/Sao_Paulo")
+    ];
+
+    craigContainer = {
+      service,
+      memory,
+      memoryLimit,
+      health ? null,
+    }:
+      {
+        name = service;
+        inherit image;
+        args = [service];
+        securityContext = security.container;
+        env = craigEnv;
+        resources = {
+          requests = {
+            cpu = "50m";
+            inherit memory;
+          };
+          limits.memory = memoryLimit;
+        };
+        volumeMounts = [
+          {
+            name = "data";
+            mountPath = "/data";
+          }
+        ];
+      }
+      // (
+        if health == null
+        then {}
+        else {
+          ports = [{containerPort = health.port;}];
+          readinessProbe = {
+            httpGet = health;
+            initialDelaySeconds = 10;
+            periodSeconds = 10;
+          };
+          livenessProbe = {
+            httpGet = health;
+            initialDelaySeconds = 60;
+            periodSeconds = 30;
+          };
+        }
+      );
   in {
     kubectl.secrets.craig-bot-token = {
       inherit namespace;
@@ -202,7 +279,7 @@
                   resources = {
                     requests = {
                       cpu = "50m";
-                      memory = "32Mi";
+                      memory = "64Mi";
                     };
                     limits.memory = "256Mi";
                   };
@@ -265,84 +342,52 @@
               automountServiceAccountToken = false;
               securityContext = security.pod;
 
+              initContainers = [
+                (craigContainer {
+                  service = "migrate";
+                  memory = "128Mi";
+                  memoryLimit = "512Mi";
+                })
+              ];
+
               containers = [
-                {
-                  name = "craig";
-                  securityContext = security.container;
-                  image = "ghcr.io/craigchat/craig:master@sha256:e9ce273bf1150a0741f59b1c90856f6b5f22eb03a43bfa6da419f91fcf9f3ddf";
-                  ports = [
-                    {
-                      name = "ferret";
-                      containerPort = 9100;
-                    }
-                    {
-                      name = "ennuizel";
-                      containerPort = 9001;
-                    }
-                  ];
-
-                  resources = {
-                    requests = {
-                      cpu = "200m";
-                      memory = "1Gi";
-                    };
-                    limits.memory = "2Gi";
+                (craigContainer {
+                  service = "bot";
+                  memory = "256Mi";
+                  memoryLimit = "1Gi";
+                })
+                (craigContainer {
+                  service = "kitchen";
+                  memory = "256Mi";
+                  memoryLimit = "1Gi";
+                  health = {
+                    path = "/health";
+                    port = 9000;
                   };
-
-                  env = [
-                    {
-                      name = "POSTGRES_PASSWORD";
-                      valueFrom = kubectl.secrets.craig-postgres-password.valueFrom;
-                    }
-                    (env "DATABASE_URL" "postgresql://craig:$(POSTGRES_PASSWORD)@craig-postgres:5432/craig?schema=public")
-                    (env "REDIS_HOST" "craig-redis")
-                    (env "REDIS_PORT" "6379")
-
-                    {
-                      name = "BOT_TOKEN";
-                      valueFrom = kubectl.secrets.craig-bot-token.valueFrom;
-                    }
-                    (env "BOT_APPLICATION_ID" applicationId)
-                    (env "PUBLIC_DISCORD_CLIENT_ID" applicationId)
-                    (env "BOT_STATUS_TEXT" "Recording VCs")
-                    (env "LOGGER_LEVEL" "info")
-
-                    (env "DOWNLOAD_PROTOCOL" "https")
-                    (env "DOWNLOAD_DOMAIN" downloadDomain)
-                    (env "PUBLIC_HOSTNAME" downloadDomain)
-                    (env "PUBLIC_ENNUIZEL_API_HOSTNAME" downloadDomain)
-                    (env "WEBAPP_ENABLED" "false")
-
-                    (env "REWARD_TIERS_JSON" (builtins.toJSON rewardTiers))
-                    (env "TASKS_TIMEZONE" "America/Sao_Paulo")
-                    (env "TASKS_IGNORE" "refreshPatrons")
-                  ];
-
-                  volumeMounts = [
-                    {
-                      name = "data";
-                      mountPath = "/data";
-                    }
-                  ];
-
-                  readinessProbe = {
-                    httpGet = {
-                      path = "/api/health";
-                      port = 9100;
-                    };
-                    initialDelaySeconds = 20;
-                    periodSeconds = 10;
+                })
+                (craigContainer {
+                  service = "ferret";
+                  memory = "128Mi";
+                  memoryLimit = "512Mi";
+                  health = {
+                    path = "/api/health";
+                    port = 9100;
                   };
-
-                  livenessProbe = {
-                    httpGet = {
-                      path = "/api/health";
-                      port = 9100;
-                    };
-                    initialDelaySeconds = 120;
-                    periodSeconds = 30;
+                })
+                (craigContainer {
+                  service = "ennuizel-streamer";
+                  memory = "128Mi";
+                  memoryLimit = "512Mi";
+                  health = {
+                    path = "/health";
+                    port = 9001;
                   };
-                }
+                })
+                (craigContainer {
+                  service = "tasks";
+                  memory = "64Mi";
+                  memoryLimit = "256Mi";
+                })
               ];
 
               volumes = [
