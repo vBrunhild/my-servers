@@ -32,8 +32,8 @@
     services.k3s.autoDeployCharts.authelia = {
       name = "authelia";
       repo = "https://charts.authelia.com";
-      version = "0.11.22";
-      hash = "sha256-8uI/3Ezad2/pbwqmlZq5ySfGyP5n2Aam0/2tvF++RF0=";
+      version = "0.11.23";
+      hash = "sha256-32XP6rOXaP3A0q10kjialfH7SClvOn2Uw3aOcujQyzs=";
       createNamespace = true;
       targetNamespace = "authelia";
 
