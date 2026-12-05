@@ -26,7 +26,7 @@
       name = "traefik";
       repo = "https://helm.traefik.io/traefik";
       version = "43.1.0";
-      hash = "sha256-iU6lucUjFdFRWxJ4fCU10DXxLP/fcCiZ8tlb0e/Uua4=";
+      hash = "sha256-MBpXp3jErXEw3+a9E6XtbFRlUbmiLfRcyQo/sgas9T8=";
       createNamespace = true;
       targetNamespace = "traefik-system";
 
