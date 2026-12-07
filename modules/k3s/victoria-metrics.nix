@@ -38,7 +38,7 @@
       name = "victoria-metrics-single";
       repo = "https://victoriametrics.github.io/helm-charts";
       version = "0.53.0";
-      hash = "sha256-PfAxmzqa1Ts+uogCs36vBj+DUGCVGdseh88Hz5q8ZdU=";
+      hash = "sha256-xFoHVr8OJj5y8fjtuLwHeSrnwdaP++hiRDyW4AxLSUw=";
       createNamespace = true;
       targetNamespace = namespace;
 
