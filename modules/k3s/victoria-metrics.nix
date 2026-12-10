@@ -152,7 +152,7 @@
     services.k3s.autoDeployCharts.kube-state-metrics = {
       name = "kube-state-metrics";
       repo = "https://prometheus-community.github.io/helm-charts";
-      version = "9.1.1";
+      version = "9.2.0";
       hash = "sha256-W4koRyWOeVAcK1VkfWXMqSmhemLlNloICJl/Djuj8VA=";
       createNamespace = true;
       targetNamespace = namespace;
