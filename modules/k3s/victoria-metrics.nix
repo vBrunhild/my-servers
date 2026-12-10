@@ -153,7 +153,7 @@
       name = "kube-state-metrics";
       repo = "https://prometheus-community.github.io/helm-charts";
       version = "9.2.0";
-      hash = "sha256-W4koRyWOeVAcK1VkfWXMqSmhemLlNloICJl/Djuj8VA=";
+      hash = "sha256-0ggiUQthmTAa3uJocWPiLn6B9ouEUonMsR9mopbkOng=";
       createNamespace = true;
       targetNamespace = namespace;
 
