@@ -269,7 +269,7 @@
                 {
                   name = "craig";
                   securityContext = security.container;
-                  image = "ghcr.io/craigchat/craig:master@sha256:e9ce273bf1150a0741f59b1c90856f6b5f22eb03a43bfa6da419f91fcf9f3ddf";
+                  image = "ghcr.io/craigchat/craig:master@sha256:cf6874601b45833562c946f661541919997d2bd6e49e76aca9c668d6c1955754";
                   ports = [
                     {
                       name = "ferret";
