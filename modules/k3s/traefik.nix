@@ -25,8 +25,8 @@
     services.k3s.autoDeployCharts.traefik-proxy = {
       name = "traefik";
       repo = "https://helm.traefik.io/traefik";
-      version = "42.4.3";
-      hash = "sha256-iU6lucUjFdFRWxJ4fCU10DXxLP/fcCiZ8tlb0e/Uua4=";
+      version = "43.4.0";
+      hash = "sha256-WnbGYuGEsnFJ65IP3v5Focwy+L1WT7qluGH1ES2qkjM=";
       createNamespace = true;
       targetNamespace = "traefik-system";
 
