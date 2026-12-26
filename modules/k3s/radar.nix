@@ -24,8 +24,8 @@
     services.k3s.autoDeployCharts.radar = {
       name = "radar";
       repo = "https://skyhook-io.github.io/helm-charts";
-      version = "1.22.1";
-      hash = "sha256-+wPHN3zn5/BzMd5Fh+JOkWDKWHYwtuhFlHPgrQbgAW0=";
+      version = "1.25.0";
+      hash = "sha256-2zkf2c1BilN+ZyRbeFpABu2XEywvZulP7bOozu3Wccw=";
       createNamespace = true;
       targetNamespace = "radar";
 
