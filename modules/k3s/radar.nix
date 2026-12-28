@@ -25,7 +25,7 @@
       name = "radar";
       repo = "https://skyhook-io.github.io/helm-charts";
       version = "1.25.1";
-      hash = "sha256-+wPHN3zn5/BzMd5Fh+JOkWDKWHYwtuhFlHPgrQbgAW0=";
+      hash = "sha256-sXJ5ua1vCSUZZtlvfrLR0tQlM1UFIt8jlCU38+g073E=";
       createNamespace = true;
       targetNamespace = "radar";
 
